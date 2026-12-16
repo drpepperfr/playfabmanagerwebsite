@@ -3,60 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayFab Manager — Web Tool</title>
+<title>PlayFab Manager</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231565C0'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
 
 <!-- Discord / Open Graph embed -->
 <meta property="og:title" content="PlayFab Manager">
 <meta property="og:description" content="Look up players, manage bans, items & inventory.">
-<meta property="og:image" content="https://raw.githubusercontent.com/drpepperfr/playfabmanager/refs/heads/main/og-image.png">
+<meta property="og:url" content="https://drpepperfr.github.io/playfabmanager/">
+<meta property="og:image" content="https://drpepperfr.github.io/playfabmanager/og-image.png">
+<meta property="og:image:secure_url" content="https://drpepperfr.github.io/playfabmanager/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1565C0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceee9;--panel:#fbfbf8;--ink:#1c2420;--mute:#66706a;--line:#d3d8d1;--accent:#27594b;--accent-ink:#fff;--danger:#a83a2b;--ok:#2d7a4f;--warn:#a2700f}
-@media (prefers-color-scheme:dark){:root{--bg:#141917;--panel:#1c2220;--ink:#e6ebe7;--mute:#97a29b;--line:#2f3835;--accent:#6fb59f;--accent-ink:#0f1512;--danger:#e0786a;--ok:#6fc496;--warn:#d9a441}}
+:root{
+  --bg:#f3f5fa;--panel:#ffffff;--panel-2:#eef1f8;--line:#dce2ef;
+  --ink:#121826;--mute:#5b6578;
+  --accent:#2457d9;--accent-ink:#ffffff;
+  --ok:#157a46;--ok-bg:rgba(21,122,70,.1);
+  --warn:#92650a;--warn-bg:rgba(146,101,10,.1);
+  --danger:#c62828;--danger-bg:rgba(198,40,40,.07);
+  --radius:8px;
+  --font-ui:'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --font-display:'Space Grotesk',var(--font-ui);
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a0f1a;--panel:#121a2b;--panel-2:#0f1626;--line:#233049;
+    --ink:#e8edf7;--mute:#8291ad;
+    --accent:#4c8dff;--accent-ink:#06101e;
+    --ok:#37c58a;--ok-bg:rgba(55,197,138,.12);
+    --warn:#e8a33d;--warn-bg:rgba(232,163,61,.12);
+    --danger:#f0564b;--danger-bg:rgba(240,86,75,.1);
+  }
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
-h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
-h2{font-size:15px;margin:0 0 12px}
-.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
-section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 72px}
+
+.hero{display:flex;gap:16px;align-items:flex-start;margin-bottom:28px}
+.badge{width:52px;height:52px;flex:none;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:20px}
+h1{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.01em;margin:4px 0 6px}
+.sub{color:var(--mute);margin:0;max-width:60ch;font-size:14.5px}
+
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sec-head h2{margin:0}
+.sec-head .iko{color:var(--accent)}
+.sec-head.danger .iko{color:var(--danger)}
+h2{font-family:var(--font-ui);font-size:14px;font-weight:600;letter-spacing:.01em}
+.iko{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+section{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+section.accent{border-left-color:var(--accent)}
+
+label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:5px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);font:14px/1.4 var(--font-ui)}
+input::placeholder{color:var(--mute);opacity:.8}
+input[type="checkbox"]{width:auto;accent-color:var(--accent)}
 input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
-button{padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+
+button{padding:9px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:6px;font:14px/1 var(--font-ui);font-weight:600;cursor:pointer}
 button.ghost{background:transparent;color:var(--accent)}
 button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
 button.danger.ghost{background:transparent;color:var(--danger)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:no-preference){
+  button{transition:filter .12s,transform .05s}
+  button:hover:not(:disabled){filter:brightness(1.12)}
+  button:active:not(:disabled){transform:translateY(1px)}
+}
+
+.mono{font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:70ch}
-.status{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+
+.status{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:99px;font-size:13px;font-weight:600}
+.status::before{content:"";width:7px;height:7px;border-radius:99px;background:currentColor}
+.status.ok{color:var(--ok);background:var(--ok-bg)}
+.status.bad{color:var(--danger);background:var(--danger-bg)}
+.status.warn{color:var(--warn);background:var(--warn-bg)}
 .ok{color:var(--ok)}.bad{color:var(--danger)}.warn{color:var(--warn)}
-.who{display:flex;flex-wrap:wrap;gap:6px 24px;margin:8px 0 16px}
-.who div{min-width:150px}.who span{display:block;font-size:12px;color:var(--mute)}
+
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 20px;margin:4px 0 18px;padding-top:14px;border-top:1px solid var(--line)}
+.who img{grid-column:1/-1;margin-bottom:2px}
+.who div{min-width:0}
+.who span{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-weight:600;color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:12px}
+tbody tr:hover{background:var(--panel-2)}
+
 .split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.split>div{border:1px solid var(--line);border-radius:6px;padding:12px}
+.split>div{border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#log{max-height:180px;overflow:auto;margin:0;padding:0;list-style:none;font-size:13px}
-#log li{padding:3px 0;border-bottom:1px dashed var(--line)}
+
+#log{max-height:200px;overflow:auto;margin:0;padding:0;list-style:none;font-size:13px;font-family:var(--font-mono)}
+#log li{padding:5px 0 5px 14px;border-bottom:1px dashed var(--line);position:relative}
+#log li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:99px;background:var(--mute)}
+#log li.ok::before{background:var(--ok)}
+#log li.bad::before{background:var(--danger)}
+#log li.warn::before{background:var(--warn)}
+
+.danger-zone{background:var(--danger-bg);border:1px solid var(--danger);border-left:3px solid var(--danger);border-radius:var(--radius);padding:16px 18px;margin-top:22px}
+
 .hidden{display:none}
-@media (prefers-reduced-motion:no-preference){button{transition:filter .12s}button:hover:not(:disabled){filter:brightness(1.1)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>PlayFab Manager</h1>
-  <p class="sub">Look up a player, ban or unban them, see and grant their items, and export their inventory. Your keys stay in this tab's memory only.</p>
+  <header class="hero">
+    <div class="badge" aria-hidden="true">PF</div>
+    <div>
+      <h1>PlayFab Manager</h1>
+      <p class="sub">Look up a player, manage bans, grant or revoke items, and wipe an account — straight from your browser. Nothing leaves this tab except what you choose to save.</p>
+    </div>
+  </header>
 
-  <section aria-labelledby="c-h">
-    <h2 id="c-h">Connect to your title</h2>
+  <section class="accent" aria-labelledby="c-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 9h10a2 2 0 0 1 2 2v2a7 7 0 0 1-14 0v-2a2 2 0 0 1 2-2Z"/><path d="M12 19v3"/></svg><h2 id="c-h">Connect to your title</h2></div>
     <div class="row">
       <div><label for="title">Title ID</label><input id="title" class="mono" placeholder="ABCD1" autocomplete="off" spellcheck="false"></div>
       <div><label for="key">Developer secret key</label><input id="key" type="password" class="mono" placeholder="Paste secret key" autocomplete="off"></div>
@@ -68,14 +140,14 @@ th{font-weight:600;color:var(--mute);font-size:13px}
     </div>
     <p class="note" id="conn-state">Not connected. Find both values in PlayFab Game Manager under Settings, then Title settings, then Secret keys.</p>
     <div id="profiles-wrap" class="hidden" style="margin-top:14px">
-      <h2 style="font-size:13px;color:var(--mute);margin-bottom:8px">Saved on this device</h2>
-      <div id="profiles" class="actions" style="margin-top:0"></div>
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4Z"/></svg><h2 style="font-size:12.5px;color:var(--mute);margin-bottom:0">Saved on this device</h2></div>
+      <div id="profiles" class="actions" style="margin-top:10px"></div>
       <p class="note">Stored only in this browser's local storage, in plain text, never in the repo or anywhere online. Anyone else who uses this browser profile can see and use them, so don't tick "remember" on a shared or public computer. Use "Forget" to remove one.</p>
     </div>
   </section>
 
   <section id="find" class="hidden" aria-labelledby="f-h">
-    <h2 id="f-h">Find a player</h2>
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><h2 id="f-h">Find a player</h2></div>
     <div class="row">
       <div style="grid-column:span 2"><label for="q">PlayFab ID, username, email, or display name</label><input id="q" placeholder="e.g. 8A3F21C9D0B4E7A1" autocomplete="off"></div>
       <div class="actions" style="margin:0"><button id="search">Look up</button></div>
@@ -83,19 +155,19 @@ th{font-weight:600;color:var(--mute);font-size:13px}
   </section>
 
   <section id="player" class="hidden" aria-labelledby="p-h">
-    <h2 id="p-h">Player</h2>
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="who" id="who"></div>
 
     <div class="split">
       <div>
-        <h2>Ban status</h2>
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
         <label for="reason">Reason</label><input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
         <div class="actions"><button id="ban" class="danger">Ban player</button><button id="unban" class="danger ghost">Unban player</button></div>
       </div>
       <div>
-        <h2>Grant items</h2>
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><h2>Grant items</h2></div>
         <label for="items">Item IDs, comma separated</label><input id="items" class="mono" placeholder="sword_01, potion_small">
         <div class="row" style="margin-top:8px">
           <div><label for="qty">Copies of each</label><input id="qty" type="number" min="1" max="50" value="1"></div>
@@ -105,14 +177,14 @@ th{font-weight:600;color:var(--mute);font-size:13px}
       </div>
     </div>
 
-    <h2 style="margin-top:20px">Inventory</h2>
+    <div class="sec-head" style="margin-top:22px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><h2>Inventory</h2></div>
     <p id="vc" class="note" style="margin:0 0 8px"></p>
     <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
     <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
 
-    <div style="margin-top:24px;border:1px solid var(--danger);border-radius:6px;padding:12px">
-      <h2 style="color:var(--danger);margin-bottom:6px">Danger zone: wipe player</h2>
-      <p class="note" style="margin-top:0">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
+    <div class="danger-zone">
+      <div class="sec-head danger"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg><h2 style="color:var(--danger);margin-bottom:0">Danger zone: wipe player</h2></div>
+      <p class="note" style="margin-top:8px">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
       <div class="row">
         <div><label for="wipe-confirm">Type the PlayFab ID exactly to confirm</label><input id="wipe-confirm" class="mono" placeholder="Paste the ID shown above"></div>
         <div class="actions" style="margin:0"><button id="wipe" class="danger">Wipe player</button><button id="abort-delete" class="ghost">Cancel pending wipe</button></div>
@@ -121,13 +193,17 @@ th{font-weight:600;color:var(--mute);font-size:13px}
     </div>
   </section>
 
-  <section aria-labelledby="l-h"><h2 id="l-h">Activity</h2><ul id="log"><li class="note">Nothing yet.</li></ul></section>
+  <section aria-labelledby="l-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><h2 id="l-h">Activity</h2></div>
+    <ul id="log"><li class="note">Nothing yet.</li></ul>
+  </section>
 
   <section aria-labelledby="stats-h">
-    <h2 id="stats-h">Site stats</h2>
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M11 20V6M17 20v-5"/><path d="M3 20h18"/></svg><h2 id="stats-h">Site stats</h2></div>
     <div style="display:flex;gap:32px;flex-wrap:wrap">
-      <div><span style="display:block;font-size:12px;color:var(--mute)">Active now (approx.)</span><strong id="stat-active" style="font-size:22px">—</strong></div>
-      <div><span style="display:block;font-size:12px;color:var(--mute)">All-time visits</span><strong id="stat-total" style="font-size:22px">—</strong></div>
+      <div><span style="display:block;font-size:12px;color:var(--mute)">Active now (approx.)</span><strong id="stat-active" style="font-size:22px;font-family:var(--font-display)">—</strong></div>
+      <div><span style="display:block;font-size:12px;color:var(--mute)">All-time peak active</span><strong id="stat-peak" style="font-size:22px;font-family:var(--font-display)">—</strong></div>
+      <div><span style="display:block;font-size:12px;color:var(--mute)">All-time visits</span><strong id="stat-total" style="font-size:22px;font-family:var(--font-display)">—</strong></div>
     </div>
     <p class="note">Rough counts from a small free counting service, not precise analytics — "active" is an estimate based on open tabs and can drift if a tab closes abnormally.</p>
   </section>
@@ -401,17 +477,48 @@ async function bumpTotal() {
     $("stat-total").textContent = Number(j.value).toLocaleString();
   } catch { $("stat-total").textContent = "—"; }
 }
+let lastActive = 0, lastPeak = 0;
+
+async function refreshPeak() {
+  try {
+    const r = await fetch(`${CB}/get/${CK}-peak`);
+    const j = await r.json();
+    lastPeak = Math.max(0, Number(j.value) || 0); // key may not exist yet — that just reads as 0
+    $("stat-peak").textContent = lastPeak.toLocaleString();
+  } catch { $("stat-peak").textContent = "—"; }
+}
+async function maybeBumpPeak(current) {
+  if (current <= lastPeak) return;
+  try {
+    await fetch(`${CB}/set/${CK}-peak?value=${current}`);
+    lastPeak = current;
+    $("stat-peak").textContent = lastPeak.toLocaleString();
+  } catch {}
+}
+
 async function refreshActive() {
   try {
     const r = await fetch(`${CB}/get/${CK}-active`);
     const j = await r.json();
-    $("stat-active").textContent = Math.max(0, Number(j.value) || 0).toLocaleString();
+    lastActive = Math.max(0, Number(j.value) || 0);
+    $("stat-active").textContent = lastActive.toLocaleString();
+    maybeBumpPeak(lastActive);
   } catch { $("stat-active").textContent = "—"; }
 }
-function leaveActive() { try { fetch(`${CB}/down/${CK}-active`, { keepalive: true }); } catch {} }
+function leaveActive() {
+  // Fire-and-forget using the last value we already know, rather than reading then writing —
+  // a single request is far more likely to actually complete during page unload.
+  const next = Math.max(0, lastActive - 1);
+  try { fetch(`${CB}/set/${CK}-active?value=${next}`, { keepalive: true }); } catch {}
+}
 
 bumpTotal();
-fetch(`${CB}/up/${CK}-active`).then(refreshActive).catch(() => {});
+refreshPeak();
+fetch(`${CB}/hit/${CK}-active`).then(r => r.json()).then(j => {
+  lastActive = Math.max(0, Number(j.value) || 0);
+  $("stat-active").textContent = lastActive.toLocaleString();
+  maybeBumpPeak(lastActive);
+}).catch(() => {});
 window.addEventListener("pagehide", leaveActive);
 window.addEventListener("beforeunload", leaveActive);
 setInterval(refreshActive, 20000);
