@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayFab Manager — Web Tool</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231565C0'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
+
+<!-- Discord / Open Graph embed -->
+<meta property="og:title" content="PlayFab Manager">
+<meta property="og:description" content="Look up players, manage bans, items & inventory.">
+<meta property="og:image" content="https://raw.githubusercontent.com/drpepperfr/playfabmanager/refs/heads/main/og-image.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1565C0">
+<style>
+:root{--bg:#eceee9;--panel:#fbfbf8;--ink:#1c2420;--mute:#66706a;--line:#d3d8d1;--accent:#27594b;--accent-ink:#fff;--danger:#a83a2b;--ok:#2d7a4f;--warn:#a2700f}
+@media (prefers-color-scheme:dark){:root{--bg:#141917;--panel:#1c2220;--ink:#e6ebe7;--mute:#97a29b;--line:#2f3835;--accent:#6fb59f;--accent-ink:#0f1512;--danger:#e0786a;--ok:#6fc496;--warn:#d9a441}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+button{padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.danger.ghost{background:transparent;color:var(--danger)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:70ch}
+.status{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--danger)}.warn{color:var(--warn)}
+.who{display:flex;flex-wrap:wrap;gap:6px 24px;margin:8px 0 16px}
+.who div{min-width:150px}.who span{display:block;font-size:12px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.split>div{border:1px solid var(--line);border-radius:6px;padding:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#log{max-height:180px;overflow:auto;margin:0;padding:0;list-style:none;font-size:13px}
+#log li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.hidden{display:none}
+@media (prefers-reduced-motion:no-preference){button{transition:filter .12s}button:hover:not(:disabled){filter:brightness(1.1)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PlayFab Manager</h1>
+  <p class="sub">Look up a player, ban or unban them, see and grant their items, and export their inventory. Your keys stay in this tab's memory only.</p>
+
+  <section aria-labelledby="c-h">
+    <h2 id="c-h">Connect to your title</h2>
+    <div class="row">
+      <div><label for="title">Title ID</label><input id="title" class="mono" placeholder="ABCD1" autocomplete="off" spellcheck="false"></div>
+      <div><label for="key">Developer secret key</label><input id="key" type="password" class="mono" placeholder="Paste secret key" autocomplete="off"></div>
+      <div class="actions" style="margin:0"><button id="connect">Connect</button><button id="disconnect" class="ghost">Clear</button></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><label for="label">Save as (optional label)</label><input id="label" placeholder="e.g. Production"></div>
+      <div style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><input type="checkbox" id="remember" style="width:auto"><label for="remember" style="margin:0;color:var(--ink)">Remember this title on this device</label></div>
+    </div>
+    <p class="note" id="conn-state">Not connected. Find both values in PlayFab Game Manager under Settings, then Title settings, then Secret keys.</p>
+    <div id="profiles-wrap" class="hidden" style="margin-top:14px">
+      <h2 style="font-size:13px;color:var(--mute);margin-bottom:8px">Saved on this device</h2>
+      <div id="profiles" class="actions" style="margin-top:0"></div>
+      <p class="note">Stored only in this browser's local storage, in plain text, never in the repo or anywhere online. Anyone else who uses this browser profile can see and use them, so don't tick "remember" on a shared or public computer. Use "Forget" to remove one.</p>
+    </div>
+  </section>
+
+  <section id="find" class="hidden" aria-labelledby="f-h">
+    <h2 id="f-h">Find a player</h2>
+    <div class="row">
+      <div style="grid-column:span 2"><label for="q">PlayFab ID, username, email, or display name</label><input id="q" placeholder="e.g. 8A3F21C9D0B4E7A1" autocomplete="off"></div>
+      <div class="actions" style="margin:0"><button id="search">Look up</button></div>
+    </div>
+  </section>
+
+  <section id="player" class="hidden" aria-labelledby="p-h">
+    <h2 id="p-h">Player</h2>
+    <div class="who" id="who"></div>
+
+    <div class="split">
+      <div>
+        <h2>Ban status</h2>
+        <p id="banstate" style="margin:0 0 10px"></p>
+        <label for="reason">Reason</label><input id="reason" placeholder="Cheating, chargeback, etc.">
+        <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
+        <div class="actions"><button id="ban" class="danger">Ban player</button><button id="unban" class="danger ghost">Unban player</button></div>
+      </div>
+      <div>
+        <h2>Grant items</h2>
+        <label for="items">Item IDs, comma separated</label><input id="items" class="mono" placeholder="sword_01, potion_small">
+        <div class="row" style="margin-top:8px">
+          <div><label for="qty">Copies of each</label><input id="qty" type="number" min="1" max="50" value="1"></div>
+          <div><label for="cat">Catalog version (optional)</label><input id="cat" placeholder="Main"></div>
+        </div>
+        <div class="actions"><button id="grant">Grant items</button></div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px">Inventory</h2>
+    <p id="vc" class="note" style="margin:0 0 8px"></p>
+    <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
+    <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
+
+    <div style="margin-top:24px;border:1px solid var(--danger);border-radius:6px;padding:12px">
+      <h2 style="color:var(--danger);margin-bottom:6px">Danger zone: wipe player</h2>
+      <p class="note" style="margin-top:0">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
+      <div class="row">
+        <div><label for="wipe-confirm">Type the PlayFab ID exactly to confirm</label><input id="wipe-confirm" class="mono" placeholder="Paste the ID shown above"></div>
+        <div class="actions" style="margin:0"><button id="wipe" class="danger">Wipe player</button><button id="abort-delete" class="ghost">Cancel pending wipe</button></div>
+      </div>
+      <p class="note" id="del-status"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="l-h"><h2 id="l-h">Activity</h2><ul id="log"><li class="note">Nothing yet.</li></ul></section>
+
+  <section aria-labelledby="stats-h">
+    <h2 id="stats-h">Site stats</h2>
+    <div style="display:flex;gap:32px;flex-wrap:wrap">
+      <div><span style="display:block;font-size:12px;color:var(--mute)">Active now (approx.)</span><strong id="stat-active" style="font-size:22px">—</strong></div>
+      <div><span style="display:block;font-size:12px;color:var(--mute)">All-time visits</span><strong id="stat-total" style="font-size:22px">—</strong></div>
+    </div>
+    <p class="note">Rough counts from a small free counting service, not precise analytics — "active" is an estimate based on open tabs and can drift if a tab closes abnormally.</p>
+  </section>
+
+  <p class="note">Security: a secret key grants full control of your title. Use this page only on a device you trust, never commit the key to your repo, and reset it in Game Manager if it is ever exposed.</p>
+</div>
+
+<script>
+const S = { title: "", key: "", pid: null, inv: [], info: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function log(msg, cls = "") {
+  const ul = $("log");
+  if (ul.firstElementChild && ul.firstElementChild.classList.contains("note")) ul.innerHTML = "";
+  const li = document.createElement("li");
+  li.className = cls;
+  li.textContent = new Date().toLocaleTimeString() + "  " + msg;
+  ul.prepend(li);
+}
+
+async function api(path, body) {
+  const r = await fetch(`https://${S.title}.playfabapi.com${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-SecretKey": S.key },
+    body: JSON.stringify(body || {})
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.code !== 200) throw new Error(j.errorMessage || j.error || ("HTTP " + r.status));
+  return j.data;
+}
+
+async function run(label, fn) {
+  try { return await fn(); }
+  catch (e) { log(label + " failed: " + e.message, "bad"); alert(label + " failed:\n" + e.message); }
+}
+
+const PK = "pfm_profiles_v1";
+const getProfiles = () => { try { return JSON.parse(localStorage.getItem(PK) || "[]"); } catch { return []; } };
+const setProfiles = list => localStorage.setItem(PK, JSON.stringify(list));
+
+function renderProfiles() {
+  const list = getProfiles();
+  $("profiles-wrap").classList.toggle("hidden", !list.length);
+  $("profiles").innerHTML = list.map(p => `<span class="mono" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;padding:4px 8px">${esc(p.label)}<button data-use="${p.id}" class="ghost" style="padding:2px 8px">Use</button><button data-del="${p.id}" class="danger ghost" style="padding:2px 8px">Forget</button></span>`).join("");
+}
+
+$("profiles").addEventListener("click", e => {
+  const use = e.target.closest("[data-use]"), del = e.target.closest("[data-del]");
+  if (use) {
+    const p = getProfiles().find(x => x.id === use.dataset.use);
+    if (p) { $("title").value = p.title; $("key").value = p.key; $("label").value = p.label; }
+  }
+  if (del) {
+    const p = getProfiles().find(x => x.id === del.dataset.del);
+    if (p && confirm(`Forget "${p.label}"? This removes the saved key from this browser.`)) {
+      setProfiles(getProfiles().filter(x => x.id !== del.dataset.del));
+      renderProfiles();
+      log(`Forgot saved title "${p.label}"`, "warn");
+    }
+  }
+});
+renderProfiles();
+
+$("connect").onclick = () => run("Connect", async () => {
+  S.title = $("title").value.trim();
+  S.key = $("key").value.trim();
+  if (!S.title || !S.key) throw new Error("Enter both the Title ID and the secret key.");
+  await api("/Admin/GetPolicy", { PolicyName: "ApiPolicy" });
+  if ($("remember").checked) {
+    const label = $("label").value.trim() || S.title;
+    const list = getProfiles().filter(p => p.title !== S.title);
+    list.push({ id: Date.now().toString(36), label, title: S.title, key: S.key });
+    setProfiles(list);
+    renderProfiles();
+    log(`Saved title as "${label}" on this device`, "warn");
+  }
+  $("key").value = "";
+  $("conn-state").textContent = "Connected to title " + S.title + ". The key is held in memory and is gone when you close or reload this tab" + ($("remember").checked ? " (a copy stays saved on this device until you forget it)." : ".");
+  $("find").classList.remove("hidden");
+  log("Connected to " + S.title, "ok");
+});
+
+$("disconnect").onclick = () => {
+  S.title = ""; S.key = ""; S.pid = null;
+  $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
+  $("find").classList.add("hidden"); $("player").classList.add("hidden");
+  $("conn-state").textContent = "Cleared. Not connected.";
+  log("Form cleared (saved titles on this device are untouched)");
+};
+
+async function lookup(q) {
+  const tries = /^[0-9A-Fa-f]{14,16}$/.test(q) ? [{ PlayFabId: q.toUpperCase() }]
+    : q.includes("@") ? [{ Email: q }]
+    : [{ Username: q }, { TitleDisplayName: q }];
+  let last;
+  for (const body of tries) {
+    try { return (await api("/Admin/GetUserAccountInfo", body)).UserInfo; } catch (e) { last = e; }
+  }
+  throw last || new Error("Player not found.");
+}
+
+$("search").onclick = () => run("Lookup", async () => {
+  const q = $("q").value.trim();
+  if (!q) throw new Error("Enter something to search for.");
+  const u = await lookup(q);
+  S.pid = u.PlayFabId; S.info = u;
+  log("Loaded player " + S.pid, "ok");
+  await renderPlayer();
+});
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") $("search").click(); });
+
+const LINKS = [
+  ["SteamInfo", "Steam", i => i.SteamName || i.SteamId],
+  ["FacebookInfo", "Facebook", i => i.FacebookId],
+  ["FacebookInstantGamesIdInfo", "FB Instant Games", i => i.FacebookInstantGamesId],
+  ["GoogleInfo", "Google", i => i.GoogleName || i.GoogleId],
+  ["GoogleServicesInfo", "Google Play Games", i => i.GoogleId],
+  ["AppleAccountInfo", "Apple", i => i.AppleSubjectId],
+  ["XboxLiveInfo", "Xbox", i => i.XboxUserSandbox ? i.XboxUserId + " (" + i.XboxUserSandbox + ")" : i.XboxUserId],
+  ["PlayStationNetworkInfo", "PlayStation", i => i.PsnOnlineId || i.PsnAccountId],
+  ["NintendoSwitchAccountInfo", "Nintendo", i => i.NintendoSwitchAccountSubjectId],
+  ["NintendoSwitchDeviceIdInfo", "Nintendo Switch device", i => i.NintendoSwitchDeviceId],
+  ["KongregateInfo", "Kongregate", i => i.KongregateName || i.KongregateId],
+  ["TwitchInfo", "Twitch", i => i.TwitchId],
+  ["GameCenterInfo", "Game Center", i => i.GameCenterId],
+  ["CustomIdInfo", "Custom ID", i => i.CustomId]
+];
+
+async function renderPlayer() {
+  const u = S.info, t = u.TitleInfo || {};
+  const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
+  const email = (u.PrivateInfo || {}).Email;
+  const avatar = t.AvatarUrl;
+  const linked = LINKS.map(([key, label, get]) => u[key] ? `${label}: ${esc(get(u[key]) || "linked")}` : null).filter(Boolean);
+
+  $("p-h").textContent = t.DisplayName ? t.DisplayName : "Player (no display name set)";
+  $("p-h").style.fontSize = "19px";
+
+  $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
+    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy</button>`],
+    ["Display name", esc(t.DisplayName || "none set")],
+    ["Username", esc(u.Username || "none (not a username/password account)")],
+    ["Email", esc(email || "none on file")],
+    ["Signed up via", esc(t.Origination || "unknown")],
+    ["Created", fmt(u.Created)],
+    ["Last login", fmt(t.LastLogin)],
+    ["Linked accounts", linked.length ? esc(linked.join(" · ")) : "none"]
+  ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("");
+  $("player").classList.remove("hidden");
+  const copyBtn = $("copy-pid");
+  if (copyBtn) copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(S.pid);
+      const wc = $("wipe-confirm"); if (wc) wc.value = S.pid;
+      copyBtn.textContent = "Copied";
+      setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+    } catch { alert("Couldn't copy automatically — select and copy the ID by hand: " + S.pid); }
+  };
+  await Promise.all([loadBans(), loadInv()]);
+}
+
+async function loadBans() {
+  const d = await api("/Admin/GetUserBans", { PlayFabId: S.pid });
+  const now = Date.now();
+  const active = (d.BanData || []).filter(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
+  $("banstate").innerHTML = active.length
+    ? `<span class="status bad">Banned</span> ` + active.map(b => esc(b.Reason || "no reason") + " (" + (b.Expires ? "until " + new Date(b.Expires).toLocaleString() : "permanent") + ")").join("; ")
+    : `<span class="status ok">Not banned</span>`;
+}
+
+async function loadInv() {
+  const d = await api("/Server/GetUserInventory", { PlayFabId: S.pid });
+  S.inv = d.Inventory || [];
+  const vc = d.VirtualCurrency || {};
+  $("vc").textContent = Object.keys(vc).length ? "Currencies: " + Object.entries(vc).map(([k, v]) => k + " " + v).join(", ") : "No virtual currency.";
+  $("inv").innerHTML = S.inv.length ? S.inv.map((i, n) => `<tr>
+    <td>${esc(i.DisplayName || i.ItemId)}</td><td class="mono">${esc(i.ItemId)}</td>
+    <td class="mono">${esc(i.ItemInstanceId)}</td><td>${esc(i.CatalogVersion || "")}</td>
+    <td>${i.RemainingUses ?? ""}</td>
+    <td><button class="danger ghost" data-n="${n}">Revoke</button></td></tr>`).join("")
+    : `<tr><td colspan="6" style="color:var(--mute)">This player has no items. Grant some above.</td></tr>`;
+}
+
+$("inv").addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  const i = S.inv[b.dataset.n];
+  if (!confirm("Revoke " + (i.DisplayName || i.ItemId) + " from this player?")) return;
+  run("Revoke", async () => {
+    await api("/Admin/RevokeInventoryItem", { PlayFabId: S.pid, ItemInstanceId: i.ItemInstanceId });
+    log("Revoked " + i.ItemId + " from " + S.pid, "warn");
+    await loadInv();
+  });
+});
+
+$("ban").onclick = () => {
+  const reason = $("reason").value.trim() || "Banned by admin";
+  const h = parseInt($("hours").value, 10);
+  if (!confirm("Ban " + S.pid + (h ? " for " + h + " hours?" : " permanently?"))) return;
+  run("Ban", async () => {
+    const ban = { PlayFabId: S.pid, Reason: reason };
+    if (h > 0) ban.DurationInHours = h;
+    await api("/Admin/BanUsers", { Bans: [ban] });
+    log("Banned " + S.pid + ": " + reason, "warn");
+    await loadBans();
+  });
+};
+
+$("unban").onclick = () => {
+  if (!confirm("Remove all bans from " + S.pid + "?")) return;
+  run("Unban", async () => {
+    await api("/Admin/RevokeAllBansForUser", { PlayFabId: S.pid });
+    log("Unbanned " + S.pid, "ok");
+    await loadBans();
+  });
+};
+
+$("grant").onclick = () => run("Grant", async () => {
+  const ids = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
+  const qty = Math.min(50, Math.max(1, parseInt($("qty").value, 10) || 1));
+  if (!ids.length) throw new Error("Enter at least one item ID.");
+  const body = { PlayFabId: S.pid, ItemIds: ids.flatMap(id => Array(qty).fill(id)), Annotation: "Granted via PlayFab Manager" };
+  if ($("cat").value.trim()) body.CatalogVersion = $("cat").value.trim();
+  await api("/Server/GrantItemsToUser", body);
+  log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok");
+  $("items").value = "";
+  await loadInv();
+});
+
+$("refresh").onclick = () => run("Refresh", async () => { await loadBans(); await loadInv(); log("Refreshed " + S.pid); });
+
+$("wipe").onclick = () => run("Wipe player", async () => {
+  const typed = $("wipe-confirm").value.trim();
+  if (typed.toUpperCase() !== S.pid.trim().toUpperCase()) throw new Error("That doesn't match the player's PlayFab ID. Use the Copy button above, then paste it here.");
+  if (!confirm(`This queues full deletion of the master account for ${S.pid} across every title in your studio — items, currency, data, and the account itself. This generally cannot be undone once PlayFab finishes processing it. Continue?`)) return;
+  const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: S.pid });
+  const titles = (d.TitleIds || []).join(", ") || "this title";
+  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Use "Cancel pending wipe" now if this was a mistake.`;
+  log("Queued wipe (master account deletion) for " + S.pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
+  $("wipe-confirm").value = "";
+});
+
+$("abort-delete").onclick = () => run("Cancel wipe", async () => {
+  if (!confirm(`Try to cancel the pending wipe for ${S.pid}? This only works if PlayFab hasn't finished processing it yet.`)) return;
+  await api("/Admin/AbortPlayerDeletion", { PlayFabId: S.pid });
+  $("del-status").textContent = "Cancellation requested. If the wipe hadn't finished processing yet, the account should be restored.";
+  log("Requested cancellation of pending wipe for " + S.pid, "ok");
+});
+
+function save(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("dl-json").onclick = () => save("playfab-" + S.pid + "-items.json", JSON.stringify({ PlayFabId: S.pid, Exported: new Date().toISOString(), Inventory: S.inv }, null, 2), "application/json");
+$("dl-csv").onclick = () => {
+  const cols = ["ItemId", "DisplayName", "ItemInstanceId", "CatalogVersion", "ItemClass", "PurchaseDate", "RemainingUses"];
+  const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  save("playfab-" + S.pid + "-items.csv", [cols.join(",")].concat(S.inv.map(i => cols.map(c => cell(i[c])).join(","))).join("\n"), "text/csv");
+};
+
+// --- Site stats: total visits + a rough "active now" estimate, via a free public counting service ---
+const CB = "https://countapi.mileshilliard.com/api/v1";
+const CK = "pfm-dbc34487"; // unique key prefix for this deployment so it doesn't collide with anyone else's counters
+
+async function bumpTotal() {
+  try {
+    const r = await fetch(`${CB}/hit/${CK}-total`);
+    const j = await r.json();
+    $("stat-total").textContent = Number(j.value).toLocaleString();
+  } catch { $("stat-total").textContent = "—"; }
+}
+async function refreshActive() {
+  try {
+    const r = await fetch(`${CB}/get/${CK}-active`);
+    const j = await r.json();
+    $("stat-active").textContent = Math.max(0, Number(j.value) || 0).toLocaleString();
+  } catch { $("stat-active").textContent = "—"; }
+}
+function leaveActive() { try { fetch(`${CB}/down/${CK}-active`, { keepalive: true }); } catch {} }
+
+bumpTotal();
+fetch(`${CB}/up/${CK}-active`).then(refreshActive).catch(() => {});
+window.addEventListener("pagehide", leaveActive);
+window.addEventListener("beforeunload", leaveActive);
+setInterval(refreshActive, 20000);
+</script>
+</body>
+</html>

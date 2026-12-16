@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121b">
+<title>PlayFab Manager — Discord Bot & Tools</title>
+<meta name="description" content="PlayFab Manager helps game teams look up players and manage player data with practical tools.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PlayFab Manager">
+<meta property="og:description" content="Player tools, moderation utilities, and more for your PlayFab games.">
+<meta property="og:url" content="https://drpepperfr.github.io/playfabmanager/">
+<style>
+:root{color-scheme:dark;--bg:#0d0f17;--panel:#151927;--panel2:#1b2031;--line:#292f45;--text:#f2f4ff;--muted:#a2aac2;--purple:#9a7bff;--cyan:#6ce5e2;--pink:#db83ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 0%,#29204a 0,transparent 34%),radial-gradient(ellipse at 0% 35%,#122e40 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}.shell{max-width:1120px;margin:auto;padding:22px 22px 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 0 26px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em;font-size:19px}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),#596de8);box-shadow:0 8px 30px #8b70ff44;font-size:15px;font-weight:900}.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tab{border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:9px 12px;border-radius:10px;cursor:pointer}.tab:hover,.tab[aria-selected=true]{color:var(--text);background:#ffffff0c;border-color:var(--line)}.tab[aria-selected=true]{box-shadow:inset 0 -2px var(--purple)}
+main{min-height:620px}.page{display:none;animation:fade .22s ease}.page.active{display:block}@keyframes fade{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{padding:70px 0 48px;max-width:790px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #6556a3;background:#8e70ff18;color:#c8baff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}h1{font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-.065em;margin:22px 0 18px}h1 span{background:linear-gradient(95deg,#b6a1ff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:18px;color:var(--muted);max-width:650px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:750;font-size:14px;border:1px solid var(--line);background:#ffffff08;transition:.18s}.btn.primary{background:linear-gradient(110deg,#8b70f8,#657fe8);border-color:transparent;color:white;box-shadow:0 10px 30px #7966ee35}.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.hint{font-size:12px;color:var(--muted);margin-top:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}.card{border:1px solid var(--line);border-radius:17px;padding:22px;background:linear-gradient(145deg,#ffffff09,#ffffff03)}.icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#947aff22;color:#c6b7ff;font-size:19px;margin-bottom:15px}.card h3{margin:0 0 7px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14px}.section-head{padding:45px 0 18px}.section-head h1{font-size:clamp(34px,5vw,52px);margin:14px 0}.section-head p{color:var(--muted);max-width:700px}.doc{max-width:850px}.doc h2{font-size:19px;margin:28px 0 7px}.doc p,.doc li{color:#c0c6d9}.doc ul{padding-left:22px}.callout{border:1px solid #7867bf66;background:#8d76ff12;border-radius:13px;padding:15px 17px;color:#d5ccff;font-size:13px;margin:20px 0}.tag{font-size:11px;border:1px solid var(--line);padding:3px 8px;border-radius:99px;color:var(--muted);margin-left:7px;vertical-align:middle}.feature-list{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.feature{padding:19px;border-radius:15px;background:var(--panel);border:1px solid var(--line)}.feature strong{display:block;margin-bottom:5px}.feature p{margin:0;color:var(--muted);font-size:14px}.roadmap{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.roadmap .card{position:relative}.status{display:inline-block;color:#b5a6ff;background:#967dff1b;border:1px solid #806bd055;border-radius:99px;font-size:11px;padding:3px 8px;margin-bottom:10px}.footer{border-top:1px solid var(--line);margin-top:65px;padding-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}.footer-links{display:flex;gap:15px;flex-wrap:wrap}.footer a{color:var(--muted);text-decoration:none}.footer a:hover{color:var(--text)}
+@media(max-width:760px){.top{align-items:flex-start;flex-direction:column}.nav{justify-content:flex-start}.grid{grid-template-columns:1fr}.feature-list,.roadmap{grid-template-columns:1fr}.hero{padding-top:42px}.shell{padding:15px 16px 50px}.tab{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+  <a class="brand" href="#" data-tab="home" style="text-decoration:none"><span class="logo">PF</span><span>PLAYFAB MANAGER</span></a>
+  <nav class="nav" aria-label="Main navigation" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="home">Home</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="features">Features</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="projects">Future Projects</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="terms">Terms of Service</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="privacy">Privacy Policy</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="support">Support</button>
+  </nav>
+</header>
+<main>
+<section class="page active" id="home" role="tabpanel">
+  <div class="hero">
+    <div class="eyebrow"><span class="dot"></span> Tools for PlayFab game teams</div>
+    <h1>Manage your game.<br><span>Make it simpler.</span></h1>
+    <p class="lead">PlayFab Manager is a project focused on making player management easier, with practical tools for looking up accounts, handling moderation, and managing player inventory.</p>
+    <div class="actions">
+      <a class="btn primary" href="manager.html">Open Web Manager ↗</a>
+      <a class="btn" href="#" data-tab="features">Explore features</a>
+    </div>
+    <p class="hint">The web manager is a separate tool from the Discord bot. Discord invite and support links can be added below once they are available.</p>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="icon">⌕</div><h3>Player lookups</h3><p>Find player accounts using supported PlayFab identifiers and account details.</p></article>
+    <article class="card"><div class="icon">⚑</div><h3>Moderation tools</h3><p>Review ban status and perform supported ban or unban actions.</p></article>
+    <article class="card"><div class="icon">◇</div><h3>Inventory management</h3><p>View inventory, grant catalog items, and export inventory data.</p></article>
+  </div>
+</section>
+
+<section class="page" id="features" role="tabpanel">
+  <div class="section-head"><div class="eyebrow">What it can do</div><h1>Features</h1><p>These are capabilities in the current web manager project. Discord bot commands and availability may differ as the bot is developed.</p></div>
+  <div class="feature-list">
+    <article class="feature"><strong>Player search</strong><p>Look up accounts by PlayFab ID, username, email, or title display name.</p></article>
+    <article class="feature"><strong>Account information</strong><p>Inspect available account information and linked platform identifiers returned by PlayFab.</p></article>
+    <article class="feature"><strong>Ban & unban</strong><p>Check ban status, apply a ban with a reason and duration, or unban a player.</p></article>
+    <article class="feature"><strong>Grant catalog items</strong><p>Grant one or more catalog item IDs, with quantity and catalog version options.</p></article>
+    <article class="feature"><strong>Inventory viewer</strong><p>View a player's inventory and refresh the displayed data.</p></article>
+    <article class="feature"><strong>Inventory exports</strong><p>Download inventory data as JSON or CSV for record keeping and analysis.</p></article>
+    <article class="feature"><strong>Account deletion controls</strong><p>The web manager includes a high-impact master-account deletion action with a typed-ID confirmation and a pending-deletion cancellation option. Use extreme care.</p></article>
+    <article class="feature"><strong>Local title profiles</strong><p>Optionally save title credentials in the browser on your own device. Saved credentials are stored in local storage and are not encrypted.</p></article>
+  </div>
+  <div class="callout">Important: PlayFab Manager is an independent project and is not affiliated with or endorsed by Microsoft or PlayFab. You must have authorization to access and administer the title you connect.</div>
+</section>
+
+<section class="page" id="projects" role="tabpanel">
+  <div class="section-head"><div class="eyebrow">What's next</div><h1>Future projects</h1><p>A place for planned improvements and ideas. Roadmap items are concepts, not promises or release dates.</p></div>
+  <div class="roadmap">
+    <article class="card"><span class="status">Planned idea</span><h3>Discord bot commands</h3><p>Bring selected player lookup and management workflows directly into Discord with permission checks.</p></article>
+    <article class="card"><span class="status">Planned idea</span><h3>Dashboard improvements</h3><p>A cleaner overview for connected titles, recent actions, and commonly used tools.</p></article>
+    <article class="card"><span class="status">Under consideration</span><h3>Audit history</h3><p>Make it easier for authorized teams to review administrative actions and their outcomes.</p></article>
+    <article class="card"><span class="status">Under consideration</span><h3>More PlayFab utilities</h3><p>Explore additional tools for common title administration tasks.</p></article>
+  </div>
+</section>
+
+<section class="page doc" id="terms" role="tabpanel">
+  <div class="section-head"><div class="eyebrow">Legal</div><h1>Terms of Service</h1><p>Last updated: December 15, 2026</p></div>
+  <div class="callout">This is a starter policy for the project, not legal advice. Review it and replace the owner/contact details before publishing. If the bot collects or stores additional information, update these terms to match its actual behavior.</div>
+  <h2>1. Agreement</h2><p>By using PlayFab Manager, including its website, web tools, or Discord bot (collectively, the “Service”), you agree to these Terms. If you do not agree, do not use the Service.</p>
+  <h2>2. Eligibility and authorization</h2><p>You may use the Service only where legally permitted and only with the permissions required for the connected PlayFab title, Discord server, and accounts. You are responsible for ensuring that you are authorized to view or modify player information.</p>
+  <h2>3. Acceptable use</h2><ul><li>Do not use the Service to access titles or accounts without permission.</li><li>Do not abuse, disrupt, reverse engineer, or attempt to compromise the Service or its infrastructure.</li><li>Do not use the Service for unlawful harassment, fraud, or other illegal activity.</li><li>Keep credentials private and grant access only to trusted administrators.</li></ul>
+  <h2>4. Administrative actions and responsibility</h2><p>Actions such as banning players, granting items, and deleting accounts can affect real player data. You are solely responsible for confirming player identities, checking permissions, reviewing actions, and maintaining backups where appropriate. Master-account deletion may affect every title in a studio and may be irreversible after processing. The Service is provided as an administrative aid, not a guarantee against mistakes or data loss.</p>
+  <h2>5. Third-party services</h2><p>The Service may interact with Discord, Microsoft PlayFab, GitHub Pages, and other third-party services. Their services are governed by their own terms and policies. PlayFab Manager does not control third-party availability or changes.</p>
+  <h2>6. Availability and changes</h2><p>Features may change, be suspended, or be removed at any time. We do not guarantee uninterrupted availability, error-free operation, or that planned features will be released.</p>
+  <h2>7. Disclaimer</h2><p>To the extent permitted by law, the Service is provided “as is” and “as available,” without warranties of any kind. You use it at your own risk.</p>
+  <h2>8. Limitation of liability</h2><p>To the extent permitted by law, the project owner is not liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, or access arising from use of the Service.</p>
+  <h2>9. Changes to these terms</h2><p>These Terms may be updated from time to time. The “Last updated” date above will be revised when material changes are made. Continued use after an update means you accept the revised Terms.</p>
+  <h2>10. Contact</h2><p>Questions about these Terms: <strong>[Add your support Discord server or contact email]</strong>.</p>
+</section>
+
+<section class="page doc" id="privacy" role="tabpanel">
+  <div class="section-head"><div class="eyebrow">Legal</div><h1>Privacy Policy</h1><p>Last updated: December 15, 2026</p></div>
+  <div class="callout">Please verify this policy against the deployed Discord bot before publishing. The web manager's current code has the browser and third-party data flows described below; the Discord bot's storage, logging, and retention behavior still needs to be filled in by its owner.</div>
+  <h2>1. Information handled by the web manager</h2><p>When you use the web manager, information you enter may include a PlayFab Title ID, developer secret key, player search terms, and administrative inputs. The page sends requests directly from your browser to the corresponding PlayFab API endpoint to perform the actions you request.</p>
+  <h2>2. Credentials and local storage</h2><p>The developer secret key is held in the page's JavaScript memory while connected. If you choose “Remember this title on this device,” the current web manager saves the title profile and secret key in that browser's local storage in readable, unencrypted form. Anyone with access to that browser profile may be able to retrieve it. Do not use this option on a shared device. Use the page's “Forget” control to remove a saved profile, and rotate a key if you believe it has been exposed.</p>
+  <h2>3. Player information</h2><p>Player information is requested from PlayFab when an authorized operator performs a lookup or management action. The web manager displays returned information in the current page and creates inventory export files only when the operator requests a download. Review PlayFab's own privacy terms for its handling of information on its platform.</p>
+  <h2>4. Website statistics</h2><p>The current web manager uses the CountAPI service for approximate visit and active-tab counts. This means a request is sent to that third-party service for the counters. These figures are estimates, not precise analytics. Consult the third party's own privacy information for its practices.</p>
+  <h2>5. Discord bot data — owner must complete</h2><p>Before launch, describe exactly what the bot receives and stores. At minimum, specify whether it processes Discord user IDs, server IDs, channel IDs, command inputs, PlayFab IDs, moderation records, or logs; whether any information is stored; where it is stored; who can access it; and how long it is retained. Do not claim that data is not stored unless that is true in the deployed bot.</p>
+  <h2>6. Sharing</h2><p>The web manager sends the inputs needed for requested operations to PlayFab and sends counter requests to CountAPI. This starter policy does not describe any additional Discord bot hosting, logging, database, or analytics providers; add them here if used.</p>
+  <h2>7. Security and retention</h2><p>No website or online service can guarantee perfect security. Protect your devices and credentials, restrict administrator permissions, and rotate exposed secret keys. Browser local-storage profiles remain until removed by the user or cleared by the browser. Add the bot's actual retention schedule here before launch.</p>
+  <h2>8. Your choices and requests</h2><p>You can avoid saving credentials in local storage, clear saved profiles using the web manager, and stop using the Service. For privacy questions or requests relating to information handled by the bot, contact the project owner using the support details below.</p>
+  <h2>9. Children's privacy</h2><p>The Service is not intended to solicit personal information from children. If you believe information has been collected improperly, contact the project owner.</p>
+  <h2>10. Contact</h2><p>Privacy questions: <strong>[Add your support Discord server or contact email]</strong>.</p>
+</section>
+
+<section class="page" id="support" role="tabpanel">
+  <div class="section-head"><div class="eyebrow">Need a hand?</div><h1>Support</h1><p>Found a bug, have a feature request, or need help using the tools? Add your official community links here.</p></div>
+  <div class="grid">
+    <article class="card"><div class="icon">☏</div><h3>Discord support</h3><p>Join the official support server for help, announcements, and updates.</p><p style="margin-top:14px"><a href="https://discord.com" target="_blank" rel="noopener">Add your Discord invite link ↗</a></p></article>
+    <article class="card"><div class="icon">⌘</div><h3>Report an issue</h3><p>Share a clear description, what you expected, and what happened instead.</p><p style="margin-top:14px"><a href="https://github.com/drpepperfr/playfabmanager/issues" target="_blank" rel="noopener">GitHub issues ↗</a></p></article>
+    <article class="card"><div class="icon">✉</div><h3>Contact</h3><p>For privacy or policy questions, add a project contact email or support channel.</p><p style="margin-top:14px">[Add contact information]</p></article>
+  </div>
+</section>
+</main>
+<footer class="footer"><span>© 2026 PlayFab Manager. Independent community project.</span><div class="footer-links"><a href="#" data-tab="terms">Terms</a><a href="#" data-tab="privacy">Privacy</a><a href="#" data-tab="support">Support</a><a href="manager.html">Web Manager</a></div></footer>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function showTab(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===id)));
+  history.replaceState(null,'','#'+id);
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+tabs.forEach(t=>t.addEventListener('click',e=>{e.preventDefault();showTab(t.dataset.tab)}));
+const initial=location.hash.slice(1);
+if(document.getElementById(initial)?.classList.contains('page')) showTab(initial);
+</script>
+</body>
+</html>
