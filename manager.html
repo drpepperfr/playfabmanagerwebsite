@@ -152,17 +152,37 @@ tbody tr:hover{background:var(--panel-2)}
       <div style="grid-column:span 2"><label for="q">PlayFab ID, username, email, or display name</label><input id="q" placeholder="e.g. 8A3F21C9D0B4E7A1" autocomplete="off"></div>
       <div class="actions" style="margin:0"><button id="search">Look up</button></div>
     </div>
+    <div id="recent-wrap" class="hidden" style="margin-top:12px">
+      <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Recent lookups</span>
+      <div id="recent-lookups" class="actions" style="margin-top:0"></div>
+    </div>
   </section>
 
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="who" id="who"></div>
 
+    <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
+      <div class="sec-head" style="margin-bottom:8px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5Z"/><path d="M16 4v4h4"/></svg><h2 style="margin-bottom:0">Private mod notes</h2></div>
+      <textarea id="mod-notes" rows="3" style="resize:vertical" placeholder="Only visible to you, on this browser — known alts, past warnings, context for next time you look this player up..."></textarea>
+      <div class="actions"><button id="save-note" class="ghost">Save note</button><span class="note" id="note-saved" style="margin:0"></span></div>
+    </div>
+
     <div class="split">
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
-        <label for="reason">Reason</label><input id="reason" placeholder="Cheating, chargeback, etc.">
+        <label for="reason-preset">Reason</label>
+        <select id="reason-preset" style="margin-bottom:8px">
+          <option value="">— pick a preset, or type your own below —</option>
+          <option value="Cheating / hacking">Cheating / hacking</option>
+          <option value="Exploiting a bug">Exploiting a bug</option>
+          <option value="Chargeback / payment fraud">Chargeback / payment fraud</option>
+          <option value="Harassment / toxic behavior">Harassment / toxic behavior</option>
+          <option value="Multi-accounting / alt abuse">Multi-accounting / alt abuse</option>
+          <option value="Inappropriate name or content">Inappropriate name or content</option>
+        </select>
+        <input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
         <div class="actions"><button id="ban" class="danger">Ban player</button><button id="unban" class="danger ghost">Unban player</button></div>
       </div>
@@ -182,6 +202,10 @@ tbody tr:hover{background:var(--panel-2)}
     <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
     <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
 
+    <div class="sec-head" style="margin-top:22px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><h2>Purchase history</h2></div>
+    <p class="note" style="margin:0 0 8px">Covers roughly the last 6 months by default.</p>
+    <div class="scroll"><table><thead><tr><th>When</th><th>Type</th><th>Item</th><th>Store</th><th>Transaction ID</th></tr></thead><tbody id="purchases"><tr><td colspan="5" style="color:var(--mute)">Loading…</td></tr></tbody></table></div>
+
     <div class="danger-zone">
       <div class="sec-head danger"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg><h2 style="color:var(--danger);margin-bottom:0">Danger zone: wipe player</h2></div>
       <p class="note" style="margin-top:8px">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
@@ -196,6 +220,14 @@ tbody tr:hover{background:var(--panel-2)}
   <section aria-labelledby="l-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><h2 id="l-h">Activity</h2></div>
     <ul id="log"><li class="note">Nothing yet.</li></ul>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin-bottom:0;cursor:pointer"><input type="checkbox" id="webhook-enable" style="width:auto">Send this log to a Discord webhook?</label>
+      <div id="webhook-row" class="row hidden" style="margin-top:10px">
+        <div style="grid-column:span 2"><label for="webhook-url">Discord webhook URL</label><input id="webhook-url" class="mono" placeholder="https://discord.com/api/webhooks/..." autocomplete="off"></div>
+        <div class="actions" style="margin:0"><button id="webhook-test" class="ghost">Send test message</button></div>
+      </div>
+      <p class="note">Stored only in this browser's local storage. While on, every action logged above also posts as a one-line message to that channel — handy for giving a mod team visibility without needing access to this page. Keep the URL private: anyone who has it can post to that channel.</p>
+    </div>
   </section>
 
   <section aria-labelledby="stats-h">
@@ -212,18 +244,85 @@ tbody tr:hover{background:var(--panel-2)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null };
+const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Title-level entity token, used for the newer Economy v2 endpoints (like transaction history)
+// that authenticate with X-EntityToken instead of X-SecretKey. Cached and refreshed as needed.
+async function getEntityToken() {
+  if (S.entityToken && Date.now() < S.entityTokenExpiry - 30000) return S.entityToken;
+  const r = await fetch(`https://${S.title}.playfabapi.com/Authentication/GetEntityToken`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-SecretKey": S.key },
+    body: "{}"
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.code !== 200) throw new Error(j.errorMessage || j.error || ("HTTP " + r.status));
+  S.entityToken = j.data.EntityToken;
+  S.entityTokenExpiry = j.data.TokenExpiration ? new Date(j.data.TokenExpiration).getTime() : Date.now() + 23 * 60 * 60 * 1000;
+  return S.entityToken;
+}
+async function entityApi(path, body) {
+  const token = await getEntityToken();
+  const r = await fetch(`https://${S.title}.playfabapi.com${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-EntityToken": token },
+    body: JSON.stringify(body || {})
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.code !== 200) throw new Error(j.errorMessage || j.error || ("HTTP " + r.status));
+  return j.data;
+}
+
+const WK = "pfm_webhook_v1";
+const getWebhook = () => { try { return JSON.parse(localStorage.getItem(WK) || "null") || { enabled: false, url: "" }; } catch { return { enabled: false, url: "" }; } };
+const setWebhook = cfg => localStorage.setItem(WK, JSON.stringify(cfg));
+
+async function postToWebhook(content) {
+  const cfg = getWebhook();
+  if (!cfg.enabled || !cfg.url) return;
+  try {
+    await fetch(cfg.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
+  } catch { /* best-effort — never blocks or alerts on failure */ }
+}
+
 function log(msg, cls = "") {
+  const line = new Date().toLocaleTimeString() + "  " + msg;
   const ul = $("log");
   if (ul.firstElementChild && ul.firstElementChild.classList.contains("note")) ul.innerHTML = "";
   const li = document.createElement("li");
   li.className = cls;
-  li.textContent = new Date().toLocaleTimeString() + "  " + msg;
+  li.textContent = line;
   ul.prepend(li);
+  postToWebhook(line);
 }
+
+function applyWebhookUI() {
+  const cfg = getWebhook();
+  $("webhook-enable").checked = cfg.enabled;
+  $("webhook-url").value = cfg.url || "";
+  $("webhook-row").classList.toggle("hidden", !cfg.enabled);
+}
+applyWebhookUI();
+
+$("webhook-enable").addEventListener("change", () => {
+  const cfg = getWebhook();
+  cfg.enabled = $("webhook-enable").checked;
+  setWebhook(cfg);
+  $("webhook-row").classList.toggle("hidden", !cfg.enabled);
+});
+$("webhook-url").addEventListener("change", () => {
+  const cfg = getWebhook();
+  cfg.url = $("webhook-url").value.trim();
+  setWebhook(cfg);
+});
+$("webhook-test").onclick = () => {
+  const cfg = getWebhook();
+  if (!cfg.url.trim()) { alert("Enter a webhook URL first."); return; }
+  setWebhook({ enabled: cfg.enabled, url: cfg.url.trim() });
+  postToWebhook("✅ PlayFab Manager is connected — activity will post here while the log checkbox is on.");
+};
 
 async function api(path, body) {
   const r = await fetch(`https://${S.title}.playfabapi.com${path}`, {
@@ -268,6 +367,62 @@ $("profiles").addEventListener("click", e => {
 });
 renderProfiles();
 
+// --- Watches a queued master-account deletion until PlayFab confirms it's actually finished.
+// PlayFab gives no "check status" endpoint for this — it only emails your title's notification
+// address when done. So instead, this re-checks whether the account can still be looked up at all,
+// which stops working once the deletion has actually completed. Persisted so it survives a reload,
+// but only ever runs while this title is connected and this tab is open.
+const PW_KEY = "pfm_pending_wipes_v1";
+const getPendingWipes = () => { try { return JSON.parse(localStorage.getItem(PW_KEY) || "{}"); } catch { return {}; } };
+const setPendingWipes = obj => localStorage.setItem(PW_KEY, JSON.stringify(obj));
+const wipeTimers = {};
+
+function addPendingWipe(title, pid, jobReceiptId) {
+  const all = getPendingWipes();
+  all[title] = all[title] || [];
+  if (!all[title].some(w => w.pid === pid)) all[title].push({ pid, jobReceiptId: jobReceiptId || null, queuedAt: Date.now() });
+  setPendingWipes(all);
+}
+function removePendingWipe(title, pid) {
+  const all = getPendingWipes();
+  if (all[title]) { all[title] = all[title].filter(w => w.pid !== pid); if (!all[title].length) delete all[title]; setPendingWipes(all); }
+}
+async function checkWipeDone(pid) {
+  try { await api("/Admin/GetUserAccountInfo", { PlayFabId: pid }); return false; } // still looks up fine — not done yet
+  catch (e) {
+    const msg = (e.message || "").toLowerCase();
+    // Only treat a clear "account's gone" error as confirmation — anything else (rate limit, network blip) just retries next tick
+    return msg.includes("not found") || msg.includes("accountnotfound") || msg.includes("accountdeleted");
+  }
+}
+function watchWipe(pid, jobReceiptId) {
+  const key = S.title + "|" + pid;
+  if (wipeTimers[key]) return;
+  addPendingWipe(S.title, pid, jobReceiptId);
+  let attempts = 0;
+  const MAX_ATTEMPTS = 600; // ~5 hours at 30s apart, generous since PlayFab warns this "may take some time"
+  const tick = async () => {
+    attempts++;
+    const done = await checkWipeDone(pid);
+    if (done) {
+      clearInterval(wipeTimers[key]); delete wipeTimers[key];
+      removePendingWipe(S.title, pid);
+      log("Confirmed: master account deletion finished for " + pid, "ok");
+      if (S.pid === pid) $("del-status").innerHTML = `✅ Deletion confirmed complete as of ${new Date().toLocaleString()}. PlayFab also emails your title's notification address when this finishes.`;
+    } else if (attempts >= MAX_ATTEMPTS) {
+      clearInterval(wipeTimers[key]); delete wipeTimers[key];
+      log("Stopped auto-checking deletion for " + pid + " after a long wait — still pending. Check your title's notification email for confirmation.", "warn");
+    } else if (S.pid === pid) {
+      $("del-status").innerHTML = `Still processing… last checked ${new Date().toLocaleTimeString()}. This rechecks automatically while this tab stays open, or reopen later to pick it back up.`;
+    }
+  };
+  wipeTimers[key] = setInterval(tick, 30000);
+  tick();
+}
+function resumePendingWipesForCurrentTitle() {
+  (getPendingWipes()[S.title] || []).forEach(w => watchWipe(w.pid, w.jobReceiptId));
+}
+
 $("connect").onclick = () => run("Connect", async () => {
   S.title = $("title").value.trim();
   S.key = $("key").value.trim();
@@ -285,6 +440,13 @@ $("connect").onclick = () => run("Connect", async () => {
   $("conn-state").textContent = "Connected to title " + S.title + ". The key is held in memory and is gone when you close or reload this tab" + ($("remember").checked ? " (a copy stays saved on this device until you forget it)." : ".");
   $("find").classList.remove("hidden");
   log("Connected to " + S.title, "ok");
+  resumePendingWipesForCurrentTitle();
+  renderRecent();
+  if (pendingSharedPid) {
+    const toLookup = pendingSharedPid;
+    pendingSharedPid = null;
+    await run("Lookup", () => performLookup(toLookup));
+  }
 });
 
 $("disconnect").onclick = () => {
@@ -306,14 +468,66 @@ async function lookup(q) {
   throw last || new Error("Player not found.");
 }
 
-$("search").onclick = () => run("Lookup", async () => {
-  const q = $("q").value.trim();
+// --- Recent lookups, kept per title so switching titles doesn't mix player lists ---
+const RECENT_KEY = "pfm_recent_v1";
+const getRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "{}"); } catch { return {}; } };
+const setRecent = obj => localStorage.setItem(RECENT_KEY, JSON.stringify(obj));
+function renderRecent() {
+  const list = getRecent()[S.title] || [];
+  $("recent-wrap").classList.toggle("hidden", !list.length);
+  $("recent-lookups").innerHTML = list.map(r => `<button type="button" class="ghost" data-pid="${esc(r.pid)}">${esc(r.name)}</button>`).join("");
+}
+function recordRecentLookup(u) {
+  const name = (u.TitleInfo && u.TitleInfo.DisplayName) || u.Username || u.PlayFabId;
+  const all = getRecent();
+  const list = (all[S.title] || []).filter(r => r.pid !== u.PlayFabId);
+  list.unshift({ pid: u.PlayFabId, name });
+  all[S.title] = list.slice(0, 8);
+  setRecent(all);
+  renderRecent();
+}
+$("recent-lookups").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pid]"); if (!b) return;
+  $("q").value = b.dataset.pid;
+  $("search").click();
+});
+
+// --- Private mod notes, per title + player, kept only in this browser ---
+const NOTES_KEY = "pfm_notes_v1";
+const getNotes = () => { try { return JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); } catch { return {}; } };
+const setNotes = obj => localStorage.setItem(NOTES_KEY, JSON.stringify(obj));
+function loadNoteForCurrentPlayer() {
+  const all = getNotes();
+  $("mod-notes").value = (all[S.title] && all[S.title][S.pid]) || "";
+  $("note-saved").textContent = "";
+}
+$("save-note").onclick = () => {
+  const all = getNotes();
+  all[S.title] = all[S.title] || {};
+  all[S.title][S.pid] = $("mod-notes").value;
+  setNotes(all);
+  $("note-saved").textContent = "Saved " + new Date().toLocaleTimeString();
+};
+
+// --- Preset ban reasons just prefill the editable reason box ---
+$("reason-preset").addEventListener("change", () => {
+  if ($("reason-preset").value) $("reason").value = $("reason-preset").value;
+});
+
+// --- Shareable player links: ?pid=XXXX in the URL auto-looks-up that player once connected ---
+let pendingSharedPid = new URLSearchParams(location.search).get("pid");
+if (pendingSharedPid) $("q").value = pendingSharedPid;
+
+async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
-});
+  recordRecentLookup(u);
+}
+
+$("search").onclick = () => run("Lookup", () => performLookup($("q").value.trim()));
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") $("search").click(); });
 
 const LINKS = [
@@ -344,7 +558,7 @@ async function renderPlayer() {
   $("p-h").style.fontSize = "19px";
 
   $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
-    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy</button>`],
+    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:1px 8px;font-size:12px">Copy link</button>`],
     ["Display name", esc(t.DisplayName || "none set")],
     ["Username", esc(u.Username || "none (not a username/password account)")],
     ["Email", esc(email || "none on file")],
@@ -360,10 +574,20 @@ async function renderPlayer() {
       await navigator.clipboard.writeText(S.pid);
       const wc = $("wipe-confirm"); if (wc) wc.value = S.pid;
       copyBtn.textContent = "Copied";
-      setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+      setTimeout(() => { copyBtn.textContent = "Copy ID"; }, 1200);
     } catch { alert("Couldn't copy automatically — select and copy the ID by hand: " + S.pid); }
   };
-  await Promise.all([loadBans(), loadInv()]);
+  const linkBtn = $("copy-plink");
+  if (linkBtn) linkBtn.onclick = async () => {
+    const link = location.origin + location.pathname + "?pid=" + encodeURIComponent(S.pid);
+    try {
+      await navigator.clipboard.writeText(link);
+      linkBtn.textContent = "Copied";
+      setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1200);
+    } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
+  };
+  loadNoteForCurrentPlayer();
+  await Promise.all([loadBans(), loadInv(), loadPurchases()]);
 }
 
 async function loadBans() {
@@ -386,6 +610,27 @@ async function loadInv() {
     <td>${i.RemainingUses ?? ""}</td>
     <td><button class="danger ghost" data-n="${n}">Revoke</button></td></tr>`).join("")
     : `<tr><td colspan="6" style="color:var(--mute)">This player has no items. Grant some above.</td></tr>`;
+}
+
+async function loadPurchases() {
+  try {
+    const d = await entityApi("/Inventory/GetTransactionHistory", {
+      Entity: { Id: S.pid, Type: "master_player_account" },
+      Count: 25,
+      OrderBy: "timestamp desc"
+    });
+    S.purchases = d.Transactions || [];
+    $("purchases").innerHTML = S.purchases.length ? S.purchases.map(t => {
+      const when = t.Timestamp ? new Date(t.Timestamp).toLocaleString() : "";
+      const pd = t.PurchaseDetails;
+      const firstOp = (t.Operations && t.Operations[0]) || {};
+      const item = pd ? (pd.ItemFriendlyId || pd.ItemId || "") : (firstOp.ItemFriendlyId || firstOp.ItemId || "");
+      const store = pd ? (pd.StoreFriendlyId || pd.StoreId || "") : "";
+      return `<tr><td>${esc(when)}</td><td>${esc(t.OperationType || "")}</td><td>${esc(item)}</td><td>${esc(store)}</td><td class="mono">${esc(t.TransactionId || "")}</td></tr>`;
+    }).join("") : `<tr><td colspan="5" style="color:var(--mute)">No transactions found in the default range (last 6 months).</td></tr>`;
+  } catch (e) {
+    $("purchases").innerHTML = `<tr><td colspan="5" style="color:var(--mute)">Couldn't load purchase history: ${esc(e.message)}</td></tr>`;
+  }
 }
 
 $("inv").addEventListener("click", e => {
@@ -433,7 +678,7 @@ $("grant").onclick = () => run("Grant", async () => {
   await loadInv();
 });
 
-$("refresh").onclick = () => run("Refresh", async () => { await loadBans(); await loadInv(); log("Refreshed " + S.pid); });
+$("refresh").onclick = () => run("Refresh", async () => { await loadBans(); await loadInv(); await loadPurchases(); log("Refreshed " + S.pid); });
 
 $("wipe").onclick = () => run("Wipe player", async () => {
   const typed = $("wipe-confirm").value.trim();
@@ -441,14 +686,18 @@ $("wipe").onclick = () => run("Wipe player", async () => {
   if (!confirm(`This queues full deletion of the master account for ${S.pid} across every title in your studio — items, currency, data, and the account itself. This generally cannot be undone once PlayFab finishes processing it. Continue?`)) return;
   const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: S.pid });
   const titles = (d.TitleIds || []).join(", ") || "this title";
-  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Use "Cancel pending wipe" now if this was a mistake.`;
+  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Watching for completion automatically — use "Cancel pending wipe" now if this was a mistake.`;
   log("Queued wipe (master account deletion) for " + S.pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
   $("wipe-confirm").value = "";
+  watchWipe(S.pid, d.JobReceiptId);
 });
 
 $("abort-delete").onclick = () => run("Cancel wipe", async () => {
   if (!confirm(`Try to cancel the pending wipe for ${S.pid}? This only works if PlayFab hasn't finished processing it yet.`)) return;
   await api("/Admin/AbortPlayerDeletion", { PlayFabId: S.pid });
+  const key = S.title + "|" + S.pid;
+  if (wipeTimers[key]) { clearInterval(wipeTimers[key]); delete wipeTimers[key]; }
+  removePendingWipe(S.title, S.pid);
   $("del-status").textContent = "Cancellation requested. If the wipe hadn't finished processing yet, the account should be restored.";
   log("Requested cancellation of pending wipe for " + S.pid, "ok");
 });
