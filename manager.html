@@ -160,6 +160,7 @@ tbody tr:hover{background:var(--panel-2)}
 
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
+    <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div class="who" id="who"></div>
 
     <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
@@ -185,15 +186,27 @@ tbody tr:hover{background:var(--panel-2)}
         <input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
         <div class="actions"><button id="ban" class="danger">Ban player</button><button id="unban" class="danger ghost">Unban player</button></div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="sec-head" style="margin-bottom:8px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><h2>IP address ban</h2></div>
+          <label for="ip-address">IP address or CIDR range</label>
+          <input id="ip-address" class="mono" type="text" placeholder="e.g. 203.0.113.42 or 203.0.113.0/24" autocomplete="off" spellcheck="false">
+          <p class="note" style="margin:6px 0 0">Uses PlayFab's title-level IP ban. It can affect multiple players sharing this address. Uses the reason and duration above.</p>
+          <div class="actions"><button id="ban-ip" class="danger">Ban IP address</button></div>
+        </div>
       </div>
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><h2>Grant items</h2></div>
+        <label for="item-picker">Browse catalog (optional — adds to the list below)</label>
+        <div class="row" style="margin-bottom:8px;grid-template-columns:1fr auto">
+          <select id="item-picker"><option value="">Connect to load your catalog…</option></select>
+          <div class="actions" style="margin:0"><button type="button" id="reload-catalog" class="ghost">Reload</button></div>
+        </div>
         <label for="items">Item IDs, comma separated</label><input id="items" class="mono" placeholder="sword_01, potion_small">
         <div class="row" style="margin-top:8px">
           <div><label for="qty">Copies of each</label><input id="qty" type="number" min="1" max="50" value="1"></div>
           <div><label for="cat">Catalog version (optional)</label><input id="cat" placeholder="Main"></div>
         </div>
-        <div class="actions"><button id="grant">Grant items</button></div>
+        <div class="actions"><button id="grant">Grant items</button><button type="button" id="undo-grant" class="ghost hidden">Undo last grant</button></div>
       </div>
     </div>
 
@@ -244,7 +257,7 @@ tbody tr:hover{background:var(--panel-2)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], entityToken: null, entityTokenExpiry: 0 };
+const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], purchases: [], catalog: [], lastGrant: null, entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -442,6 +455,7 @@ $("connect").onclick = () => run("Connect", async () => {
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
+  loadCatalog();
   if (pendingSharedPid) {
     const toLookup = pendingSharedPid;
     pendingSharedPid = null;
@@ -449,13 +463,29 @@ $("connect").onclick = () => run("Connect", async () => {
   }
 });
 
-$("disconnect").onclick = () => {
-  S.title = ""; S.key = ""; S.pid = null;
+function disconnectAll(message) {
+  S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
   $("find").classList.add("hidden"); $("player").classList.add("hidden");
-  $("conn-state").textContent = "Cleared. Not connected.";
+  $("conn-state").textContent = message;
+}
+$("disconnect").onclick = () => {
+  disconnectAll("Cleared. Not connected.");
   log("Form cleared (saved titles on this device are untouched)");
 };
+
+// --- Auto-lock: clears the connection from memory after 10 minutes with no activity on the page ---
+const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
+let lastActivity = Date.now();
+["mousemove", "keydown", "mousedown", "touchstart", "scroll", "click"].forEach(evt =>
+  window.addEventListener(evt, () => { lastActivity = Date.now(); }, { passive: true })
+);
+setInterval(() => {
+  if (S.key && Date.now() - lastActivity > INACTIVITY_LIMIT_MS) {
+    disconnectAll("Auto-locked after 10 minutes of inactivity. Reconnect to continue.");
+    log("Auto-locked after 10 minutes of inactivity", "warn");
+  }
+}, 15000);
 
 async function lookup(q) {
   const tries = /^[0-9A-Fa-f]{14,16}$/.test(q) ? [{ PlayFabId: q.toUpperCase() }]
@@ -509,6 +539,34 @@ $("save-note").onclick = () => {
   $("note-saved").textContent = "Saved " + new Date().toLocaleTimeString();
 };
 
+// --- Catalog browser: purely a convenience that adds to the existing free-text item box,
+// which stays fully usable on its own for items not in the loaded catalog version ---
+function renderCatalogPicker() {
+  const placeholder = S.catalog.length ? "— pick an item to add it below —" : "No catalog items found for this version";
+  $("item-picker").innerHTML = `<option value="">${placeholder}</option>` +
+    S.catalog.map(c => `<option value="${esc(c.ItemId)}">${esc(c.DisplayName || c.ItemId)} (${esc(c.ItemId)})</option>`).join("");
+}
+async function loadCatalog() {
+  const cv = $("cat").value.trim();
+  try {
+    const d = await api("/Admin/GetCatalogItems", cv ? { CatalogVersion: cv } : {});
+    S.catalog = d.Catalog || [];
+    renderCatalogPicker();
+  } catch (e) {
+    S.catalog = [];
+    $("item-picker").innerHTML = `<option value="">Couldn't load catalog: ${esc(e.message)}</option>`;
+  }
+}
+$("item-picker").addEventListener("change", () => {
+  const id = $("item-picker").value;
+  if (!id) return;
+  const parts = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
+  if (!parts.includes(id)) parts.push(id);
+  $("items").value = parts.join(", ");
+  $("item-picker").value = "";
+});
+$("reload-catalog").onclick = () => run("Load catalog", loadCatalog);
+
 // --- Preset ban reasons just prefill the editable reason box ---
 $("reason-preset").addEventListener("change", () => {
   if ($("reason-preset").value) $("reason").value = $("reason-preset").value;
@@ -547,8 +605,44 @@ const LINKS = [
   ["CustomIdInfo", "Custom ID", i => i.CustomId]
 ];
 
+// Purely computed from data this tool already fetches — no extra API calls, nothing speculative
+// beyond pattern-matching account age, ban history, and linked accounts. Signals, not verdicts.
+function renderRiskFlags() {
+  const u = S.info;
+  if (!u) { $("risk-flags").innerHTML = ""; return; }
+  const now = Date.now();
+  const ageDays = u.Created ? (now - new Date(u.Created).getTime()) / 86400000 : null;
+  const bans = S.bans || [];
+  const activeBan = bans.some(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
+  const linkedCount = LINKS.filter(([key]) => u[key]).length;
+  const hasEmail = !!(u.PrivateInfo && u.PrivateInfo.Email);
+  const flags = [];
+
+  if (ageDays !== null && ageDays < 7) {
+    flags.push({ level: "warn", text: ageDays < 1 ? "New account (created today)" : `New account (${Math.floor(ageDays)}d old)` });
+  }
+  if (activeBan) {
+    flags.push({ level: "bad", text: "Currently banned" });
+  } else if (bans.length) {
+    flags.push({ level: "warn", text: bans.length + " prior ban" + (bans.length > 1 ? "s" : "") + " on record" });
+  }
+  if (ageDays !== null && ageDays < 7 && bans.length) {
+    flags.push({ level: "bad", text: "New account with ban history — possible ban evasion" });
+  }
+  if (linkedCount === 0 && !hasEmail) {
+    flags.push({ level: "warn", text: "No linked account or email on file" });
+  }
+  if (!flags.length && ageDays !== null && ageDays > 90) {
+    flags.push({ level: "ok", text: "Established account, no ban history" });
+  }
+
+  $("risk-flags").innerHTML = flags.map(f => `<span class="status ${f.level}">${esc(f.text)}</span>`).join("");
+}
+
 async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
+  S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
+  renderRiskFlags();
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   const email = (u.PrivateInfo || {}).Email;
   const avatar = t.AvatarUrl;
@@ -587,16 +681,19 @@ async function renderPlayer() {
     } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
   };
   loadNoteForCurrentPlayer();
+  updateUndoVisibility();
   await Promise.all([loadBans(), loadInv(), loadPurchases()]);
 }
 
 async function loadBans() {
   const d = await api("/Admin/GetUserBans", { PlayFabId: S.pid });
+  S.bans = d.BanData || [];
   const now = Date.now();
-  const active = (d.BanData || []).filter(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
+  const active = S.bans.filter(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
   $("banstate").innerHTML = active.length
     ? `<span class="status bad">Banned</span> ` + active.map(b => esc(b.Reason || "no reason") + " (" + (b.Expires ? "until " + new Date(b.Expires).toLocaleString() : "permanent") + ")").join("; ")
     : `<span class="status ok">Not banned</span>`;
+  renderRiskFlags();
 }
 
 async function loadInv() {
@@ -657,6 +754,27 @@ $("ban").onclick = () => {
   });
 };
 
+$("ban-ip").onclick = () => {
+  const ip = $("ip-address").value.trim();
+  const reason = $("reason").value.trim() || "IP banned by admin";
+  const h = Number($("hours").value);
+  if (!ip) { alert("Enter an IP address or CIDR range first."); return; }
+  if (reason.length > 140) { alert("The ban reason must be 140 characters or fewer."); return; }
+  if ($("hours").value.trim() && (!Number.isFinite(h) || h <= 0)) { alert("Enter a valid duration in hours, or leave it blank for a permanent ban."); return; }
+  const expires = h > 0 ? new Date(Date.now() + h * 60 * 60 * 1000).toISOString() : null;
+  const durationText = h > 0 ? " for " + h + " hours" : " permanently";
+  if (!confirm("Create a title-wide IP ban for " + ip + durationText + "? This may affect multiple players using this address.")) return;
+  run("IP ban", async () => {
+    const body = { IPAddress: ip, Reason: reason };
+    if (expires) body.Expires = expires;
+    const result = await api("/Admin/CreateIPBan", body);
+    const created = result.IPBanData || {};
+    log("IP-banned " + (created.IPAddress || ip) + ": " + reason, "warn");
+    $("ip-address").value = "";
+    alert("IP ban created successfully.");
+  });
+};
+
 $("unban").onclick = () => {
   if (!confirm("Remove all bans from " + S.pid + "?")) return;
   run("Unban", async () => {
@@ -666,15 +784,32 @@ $("unban").onclick = () => {
   });
 };
 
+function updateUndoVisibility() {
+  $("undo-grant").classList.toggle("hidden", !(S.lastGrant && S.lastGrant.pid === S.pid));
+}
+
 $("grant").onclick = () => run("Grant", async () => {
   const ids = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
   const qty = Math.min(50, Math.max(1, parseInt($("qty").value, 10) || 1));
   if (!ids.length) throw new Error("Enter at least one item ID.");
   const body = { PlayFabId: S.pid, ItemIds: ids.flatMap(id => Array(qty).fill(id)), Annotation: "Granted via PlayFab Manager" };
   if ($("cat").value.trim()) body.CatalogVersion = $("cat").value.trim();
-  await api("/Server/GrantItemsToUser", body);
+  const result = await api("/Server/GrantItemsToUser", body);
+  const granted = (result.ItemGrantResults || []).filter(r => r.Result !== false && r.ItemInstanceId);
+  S.lastGrant = { pid: S.pid, instanceIds: granted.map(g => g.ItemInstanceId), summary: ids.join(", ") + " x" + qty };
+  updateUndoVisibility();
   log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok");
   $("items").value = "";
+  await loadInv();
+});
+
+$("undo-grant").onclick = () => run("Undo grant", async () => {
+  if (!S.lastGrant || S.lastGrant.pid !== S.pid || !S.lastGrant.instanceIds.length) return;
+  const { instanceIds, summary } = S.lastGrant;
+  await api("/Admin/RevokeInventoryItems", { Items: instanceIds.map(id => ({ PlayFabId: S.pid, ItemInstanceId: id })) });
+  log("Undid last grant (" + summary + ") for " + S.pid, "warn");
+  S.lastGrant = null;
+  updateUndoVisibility();
   await loadInv();
 });
 
